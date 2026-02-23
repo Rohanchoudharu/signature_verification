@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Signature Verification System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Signature Verification System</h1>
+            <p>Secure signature authentication with blockchain verification</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#" onclick="showSection('register')">Register Signature</a></li>
+                <li><a href="#" onclick="showSection('verify')">Verify Signature</a></li>
+                <li><a href="#" onclick="showSection('history')">Verification History</a></li>
+                <li><a href="#" onclick="showSection('blockchain')">Blockchain Records</a></li>
+            </ul>
+        </nav>
+
+        <!-- Register Signature Section -->
+        <section id="register" class="content-section">
+            <div class="form-container">
+                <h2>Register Original Signature</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="username">Username/ID:</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Signature Input Method:</label>
+                        <div class="input-method-tabs">
+                            <button type="button" class="method-btn active" onclick="switchInputMethod('draw')">Draw Signature</button>
+                            <button type="button" class="method-btn" onclick="switchInputMethod('upload')">Upload Image</button>
+                        </div>
+                    </div>
+
+                    <div id="drawMethod" class="input-method-content">
+                        <label>Draw Your Signature:</label>
+                        <canvas id="signatureCanvas" width="400" height="150"></canvas>
+                        <div class="canvas-buttons">
+                            <button type="button" onclick="clearCanvas()">Clear</button>
+                            <button type="button" onclick="undoSignature()">Undo</button>
+                        </div>
+                    </div>
+
+                    <div id="uploadMethod" class="input-method-content hidden">
+                        <label for="signatureUpload">Upload Signature Image (JPG, PNG, GIF):</label>
+                        <input type="file" id="signatureUpload" name="signatureUpload" accept="image/*" onchange="handleSignatureUpload(event)">
+                        <div id="uploadPreview" class="upload-preview hidden">
+                            <img id="previewImage" src="" alt="Preview">
+                            <button type="button" onclick="clearUpload('signature')">Remove Image</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Register Signature</button>
+                </form>
+                <div id="registerMessage" class="message"></div>
+            </div>
+        </section>
+
+        <!-- Verify Signature Section -->
+        <section id="verify" class="content-section hidden">
+            <div class="form-container">
+                <h2>Verify Signature</h2>
+                <form id="verifyForm">
+                    <div class="form-group">
+                        <label for="verifyUsername">Username/ID:</label>
+                        <input type="text" id="verifyUsername" name="verifyUsername" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Verification Method:</label>
+                        <div class="input-method-tabs">
+                            <button type="button" class="method-btn active" onclick="switchInputMethod('verifyDraw')">Draw Signature</button>
+                            <button type="button" class="method-btn" onclick="switchInputMethod('verifyUpload')">Upload Image</button>
+                        </div>
+                    </div>
+
+                    <div id="verifyDrawMethod" class="input-method-content">
+                        <label>Draw Signature to Verify:</label>
+                        <canvas id="verifyCanvas" width="400" height="150"></canvas>
+                        <div class="canvas-buttons">
+                            <button type="button" onclick="clearVerifyCanvas()">Clear</button>
+                            <button type="button" onclick="undoVerifySignature()">Undo</button>
+                        </div>
+                    </div>
+
+                    <div id="verifyUploadMethod" class="input-method-content hidden">
+                        <label for="verifyUpload">Upload Signature Image to Verify (JPG, PNG, GIF):</label>
+                        <input type="file" id="verifyUpload" name="verifyUpload" accept="image/*" onchange="handleVerifyUpload(event)">
+                        <div id="verifyUploadPreview" class="upload-preview hidden">
+                            <img id="verifyPreviewImage" src="" alt="Preview">
+                            <button type="button" onclick="clearUpload('verify')">Remove Image</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Verify Signature</button>
+                </form>
+                <div id="verifyMessage" class="message"></div>
+                <div id="verificationResult" class="result-container hidden">
+                    <h3>Verification Result</h3>
+                    <p>Status: <span id="resultStatus"></span></p>
+                    <p>Confidence: <span id="resultConfidence"></span></p>
+                    <p>Transaction Hash: <span id="txHash"></span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Verification History Section -->
+        <section id="history" class="content-section hidden">
+            <div class="history-container">
+                <h2>Verification History</h2>
+                <div class="form-group">
+                    <label for="historyUsername">Username/ID:</label>
+                    <input type="text" id="historyUsername" name="historyUsername" required>
+                    <button type="button" class="btn-primary" onclick="loadHistory()">Load History</button>
+                </div>
+                <div id="historyResults" class="history-results">
+                    <!-- History records will be displayed here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Blockchain Records Section -->
+        <section id="blockchain" class="content-section hidden">
+            <div class="blockchain-container">
+                <h2>Blockchain Verification Records</h2>
+                <div class="form-group">
+                    <label for="blockchainUsername">Username/ID:</label>
+                    <input type="text" id="blockchainUsername" name="blockchainUsername" required>
+                    <button type="button" class="btn-primary" onclick="loadBlockchainRecords()">Load Records</button>
+                </div>
+                <div id="blockchainResults" class="blockchain-results">
+                    <!-- Blockchain records will be displayed here -->
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Signature Verification System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="canvas.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

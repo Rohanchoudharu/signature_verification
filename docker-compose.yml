@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:5.0
+    container_name: sig-verification-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: signature_verification
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Flask Backend
+  backend:
+    build: ./backend
+    container_name: sig-verification-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/signature_verification
+      HOST: 0.0.0.0
+      PORT: 5000
+      DEBUG: "True"
+      FLASK_APP: app.py
+    volumes:
+      - ./backend:/app
+    command: python app.py
+    healthcheck:
+      test: curl -f http://localhost:5000/api/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend Server
+  frontend:
+    image: node:18-alpine
+    container_name: sig-verification-frontend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./frontend:/app
+    working_dir: /app
+    command: npx http-server . -p 8000 --cors
+    healthcheck:
+      test: wget --quiet --tries=1 --spider http://localhost:8000/ || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  default:
+    name: sig-verification-network
