@@ -314,13 +314,13 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 ## 👥 Team
 
-- Lead Developer: [Your Name]
-- ML Engineer: [Your Name]
-- Blockchain Developer: [Your Name]
+- Lead Developer: Rohan choudhary
+- ML Engineer: Rohan choudhary
+- Blockchain Developer: Piyush
 
 ## 📞 Contact
 
-For questions or suggestions, please contact: [your-email]@example.com
+For questions or suggestions, please contact: rohan321ch@example.com
 
 ## 🔗 Resources
 
@@ -345,3 +345,4 @@ For questions or suggestions, please contact: [your-email]@example.com
 **Last Updated**: February 2024
 **Version**: 1.0.0
 **Status**: Active Development
+
